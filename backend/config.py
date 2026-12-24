@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.6-flash"
     gemini_fallback_model: str = "gemini-3.5-flash-lite"
     gemini_timeout_seconds: int = 45
+    # Comma-separated CORS origins (e.g., "http://localhost:3000,https://your-app.vercel.app")
+    allowed_origins: str | None = None
+    # Backward-compatible alias if FRONTEND_URL is set instead of ALLOWED_ORIGINS
     frontend_url: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(
@@ -42,8 +45,15 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        """Support one or more comma-separated frontend URLs in FRONTEND_URL."""
-        origins = [origin.strip() for origin in self.frontend_url.split(",") if origin.strip()]
+        """Read allowed CORS origins from ALLOWED_ORIGINS (or FRONTEND_URL fallback)."""
+        raw = self.allowed_origins if self.allowed_origins else self.frontend_url
+        origins = [
+            origin.strip().rstrip("/")
+            for origin in raw.split(",")
+            if origin.strip()
+        ]
+        if not origins:
+            origins = ["http://localhost:3000"]
         # During local dev, allow both port 3000 and fallback port 3001 (Next.js auto-fallback)
         if any("localhost" in o or "127.0.0.1" in o for o in origins):
             for dev_origin in (
