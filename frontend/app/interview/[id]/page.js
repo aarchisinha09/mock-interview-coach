@@ -13,7 +13,7 @@
  * - "Finish Interview & Generate Summary" button + full read-only review report once completed.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "../../../components/Navbar";
@@ -54,6 +54,175 @@ export default function InterviewPage() {
   // Finish interview button state
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState("");
+
+  // Text-to-speech state (browser speechSynthesis)
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [speakingQuestionId, setSpeakingQuestionId] = useState(null);
+
+  // Voice-to-text state (browser SpeechRecognition / webkitSpeechRecognition)
+  const [micSupported, setMicSupported] = useState(false);
+  const [recordingQuestionId, setRecordingQuestionId] = useState(null);
+  const [interimText, setInterimText] = useState("");
+  const [micErrors, setMicErrors] = useState({});
+  const recognitionRef = useRef(null);
+
+  // Detect browser speech APIs and clean up on unmount/navigation
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      if ("speechSynthesis" in window) {
+        setSpeechSupported(true);
+      }
+      if ("SpeechRecognition" in window || "webkitSpeechRecognition" in window) {
+        setMicSupported(true);
+      }
+    }
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+        recognitionRef.current = null;
+      }
+    };
+  }, [interviewId]);
+
+  function stopRecording() {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore
+      }
+      recognitionRef.current = null;
+    }
+    setRecordingQuestionId(null);
+    setInterimText("");
+  }
+
+  function handleToggleRecord(questionId) {
+    if (!micSupported) return;
+
+    // Clicking "Stop Recording" on the active question stops the mic
+    if (recordingQuestionId === questionId) {
+      stopRecording();
+      return;
+    }
+
+    // Stop any existing recording or question audio before starting
+    stopRecording();
+    stopSpeech();
+    setMicErrors((prev) => ({ ...prev, [questionId]: "" }));
+
+    const SpeechRecognitionAPI =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    try {
+      const recognition = new SpeechRecognitionAPI();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+
+      recognition.onresult = (event) => {
+        let finalChunk = "";
+        let liveChunk = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) {
+            finalChunk += transcript;
+          } else {
+            liveChunk += transcript;
+          }
+        }
+
+        setInterimText(liveChunk.trim());
+
+        if (finalChunk.trim()) {
+          // Append finalized speech into the existing textarea draft and autosave
+          setDrafts((prev) => {
+            const existing = prev[questionId] || "";
+            const separator = existing && !/\s$/.test(existing) ? " " : "";
+            const nextValue = `${existing}${separator}${finalChunk.trim()}`;
+            try {
+              window.localStorage.setItem(getDraftKey(interviewId, questionId), nextValue);
+            } catch {
+              // ignore storage errors
+            }
+            return { ...prev, [questionId]: nextValue };
+          });
+          setQuestionErrors((prev) => ({ ...prev, [questionId]: "" }));
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === "aborted") return;
+        let msg = "Voice recording stopped unexpectedly. You can keep typing your answer below.";
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          msg = "Microphone permission was denied. Allow mic access in your browser, or type your answer below.";
+        } else if (event.error === "no-speech") {
+          msg = "No speech detected. Try speaking closer to your mic, or type your answer below.";
+        } else if (event.error === "audio-capture") {
+          msg = "No microphone was found. Please connect a mic, or type your answer below.";
+        }
+        setMicErrors((prev) => ({ ...prev, [questionId]: msg }));
+        stopRecording();
+      };
+
+      recognition.onend = () => {
+        setRecordingQuestionId((current) => (current === questionId ? null : current));
+        setInterimText("");
+        if (recognitionRef.current === recognition) {
+          recognitionRef.current = null;
+        }
+      };
+
+      recognitionRef.current = recognition;
+      setRecordingQuestionId(questionId);
+      recognition.start();
+    } catch {
+      setMicErrors((prev) => ({
+        ...prev,
+        [questionId]: "Could not start voice recording. You can type your answer below.",
+      }));
+      stopRecording();
+    }
+  }
+
+  function stopSpeech() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingQuestionId(null);
+  }
+
+  function handleToggleListen(question) {
+    if (!speechSupported) return;
+
+    // Clicking "Stop" on the currently speaking question cancels speech
+    if (speakingQuestionId === question.id) {
+      stopSpeech();
+      return;
+    }
+
+    // Cancel any previous question speech before starting the new one
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(question.question_text);
+    utterance.onend = () => {
+      setSpeakingQuestionId((current) => (current === question.id ? null : current));
+    };
+    utterance.onerror = () => {
+      setSpeakingQuestionId((current) => (current === question.id ? null : current));
+    };
+
+    setSpeakingQuestionId(question.id);
+    window.speechSynthesis.speak(utterance);
+  }
 
   useEffect(() => {
     async function loadInterview() {
@@ -123,6 +292,8 @@ export default function InterviewPage() {
     setSubmittingId(questionId);
     setQuestionErrors((prev) => ({ ...prev, [questionId]: "" }));
     setFinishError("");
+    stopSpeech();
+    stopRecording();
 
     try {
       const result = await apiFetch(
@@ -173,6 +344,8 @@ export default function InterviewPage() {
     if (finishing || submittingId) return;
     setFinishing(true);
     setFinishError("");
+    stopSpeech();
+    stopRecording();
 
     try {
       const completedInterview = await apiFetch(`/interviews/${interviewId}/finish`, {
@@ -385,11 +558,33 @@ export default function InterviewPage() {
                       <p className="text-xs font-semibold uppercase tracking-wide text-[#60a5fa]">
                         Question {q.question_number} of {questions.length}
                       </p>
-                      {isAnswered && q.average_score !== null && (
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                          Score: {Number(q.average_score).toFixed(1)} / 10
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {speechSupported && (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleListen(q)}
+                            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-lg border transition-colors ${
+                              speakingQuestionId === q.id
+                                ? "border-red-500/40 bg-red-950/50 hover:bg-red-950/70 text-red-200"
+                                : "border-[#3b82f6]/40 bg-[#111827] hover:bg-[#1e293b] text-[#60a5fa]"
+                            }`}
+                          >
+                            {speakingQuestionId === q.id ? (
+                              <>
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+                                <span>Stop</span>
+                              </>
+                            ) : (
+                              <span>Listen Question</span>
+                            )}
+                          </button>
+                        )}
+                        {isAnswered && q.average_score !== null && (
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Score: {Number(q.average_score).toFixed(1)} / 10
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <p className="text-base font-medium text-[#f8fafc] leading-relaxed">
@@ -500,20 +695,63 @@ export default function InterviewPage() {
                     ) : (
                       /* Case C: Unanswered & In Progress -> Answer Editor */
                       <div className="space-y-3 pt-3 border-t border-[#1e293b]">
-                        <textarea
-                          rows={5}
-                          value={draftText}
-                          onChange={(e) => handleDraftChange(q.id, e.target.value)}
-                          onKeyDown={(e) => {
-                            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                              e.preventDefault();
-                              handleSubmitAnswer(q.id);
-                            }
-                          }}
-                          disabled={isScoring}
-                          placeholder="Type your answer here... Mention specific projects, trade-offs, and results where relevant."
-                          className="w-full px-3.5 py-2.5 bg-[#09090b] text-[#f8fafc] placeholder-[#64748b] border border-[#1e293b] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/40 disabled:opacity-50"
-                        />
+                        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-start">
+                          <textarea
+                            rows={5}
+                            value={draftText}
+                            onChange={(e) => handleDraftChange(q.id, e.target.value)}
+                            onKeyDown={(e) => {
+                              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                                e.preventDefault();
+                                handleSubmitAnswer(q.id);
+                              }
+                            }}
+                            disabled={isScoring}
+                            placeholder="Type your answer here or click Record Answer... Mention specific projects, trade-offs, and results."
+                            className="flex-1 w-full px-3.5 py-2.5 bg-[#09090b] text-[#f8fafc] placeholder-[#64748b] border border-[#1e293b] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/40 disabled:opacity-50"
+                          />
+
+                          {/* Voice Answer Mic Button (Web Speech API) */}
+                          <div className="sm:w-44 shrink-0 flex flex-col gap-2">
+                            {micSupported ? (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleRecord(q.id)}
+                                disabled={isScoring}
+                                className={`w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-40 ${
+                                  recordingQuestionId === q.id
+                                    ? "border-red-500/50 bg-red-950/60 hover:bg-red-950/80 text-red-200"
+                                    : "border-[#3b82f6]/40 bg-[#111827] hover:bg-[#1e293b] text-[#60a5fa]"
+                                }`}
+                              >
+                                {recordingQuestionId === q.id ? (
+                                  <>
+                                    <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+                                    <span>Stop Recording</span>
+                                  </>
+                                ) : (
+                                  <span>Record Answer</span>
+                                )}
+                              </button>
+                            ) : (
+                              <p className="text-xs text-[#94a3b8] bg-[#111827] border border-[#1e293b] rounded-lg p-2.5">
+                                Voice input isn&apos;t supported in this browser. Type your answer on the left.
+                              </p>
+                            )}
+
+                            {recordingQuestionId === q.id && (
+                              <p className="text-[11px] text-[#60a5fa] bg-[#3b82f6]/10 border border-[#3b82f6]/30 rounded-lg p-2">
+                                {interimText ? `Hearing: "${interimText}"` : "Listening... speak clearly."}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {micErrors[q.id] && (
+                          <p className="text-xs text-amber-200 bg-amber-950/50 border border-amber-500/30 rounded-lg p-2.5">
+                            {micErrors[q.id]}
+                          </p>
+                        )}
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94a3b8]">
                           <div className="flex items-center gap-3">
