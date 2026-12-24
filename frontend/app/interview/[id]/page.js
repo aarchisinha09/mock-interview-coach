@@ -198,35 +198,35 @@ export default function InterviewPage() {
   const isCompleted = interview?.status === "completed";
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#05070d] text-[#f8fafc]">
       <Navbar userEmail={userEmail} />
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div className="flex items-center justify-between">
-          <Link href="/dashboard" className="text-sm text-indigo-600 hover:underline">
+          <Link href="/dashboard" className="text-sm text-[#60a5fa] hover:text-[#3b82f6] hover:underline">
             &larr; Back to Dashboard
           </Link>
-          <Link href="/history" className="text-sm text-slate-600 hover:text-indigo-600">
+          <Link href="/history" className="text-sm text-[#94a3b8] hover:text-[#60a5fa]">
             View Interview History &rarr;
           </Link>
         </div>
 
         {loading ? (
-          <p className="text-sm text-slate-500">Loading your interview...</p>
+          <p className="text-sm text-[#94a3b8]">Loading your interview...</p>
         ) : pageError ? (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-sm text-red-200 bg-red-950/60 border border-red-500/40 rounded-lg p-4">
             {pageError}
           </p>
         ) : (
           <>
             {/* Interview Header & Progress Card */}
-            <section className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <section className="bg-[#0f172a] rounded-xl border border-[#1e293b] p-6 shadow-lg shadow-black/30 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900">
+                  <h1 className="text-2xl font-bold text-[#f8fafc]">
                     Mock Interview: {interview.role}
                   </h1>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-[#94a3b8] mt-1">
                     Started on {new Date(interview.created_at).toLocaleString()}
                     {interview.completed_at && (
                       <> &middot; Completed on {new Date(interview.completed_at).toLocaleString()}</>
@@ -236,15 +236,15 @@ export default function InterviewPage() {
 
                 <div className="flex items-center gap-2">
                   {interview.overall_score !== null && interview.overall_score !== undefined && (
-                    <span className="text-sm font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-900">
+                    <span className="text-sm font-bold px-3 py-1 rounded-full bg-[#3b82f6]/15 text-[#60a5fa] border border-[#3b82f6]/30">
                       Score: {Number(interview.overall_score).toFixed(1)} / 10
                     </span>
                   )}
                   <span
-                    className={`text-xs font-semibold px-3 py-1 rounded-full capitalize ${
+                    className={`text-xs font-semibold px-3 py-1 rounded-full capitalize border ${
                       isCompleted
-                        ? "bg-green-100 text-green-800"
-                        : "bg-indigo-50 text-indigo-700"
+                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                        : "bg-[#3b82f6]/15 text-[#60a5fa] border-[#3b82f6]/30"
                     }`}
                   >
                     {interview.status.replace("_", " ")}
@@ -253,22 +253,22 @@ export default function InterviewPage() {
               </div>
 
               {/* Progress bar + Finish button */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#1e293b]">
                 <div className="flex-1">
-                  <div className="flex justify-between text-xs text-slate-600 mb-1">
+                  <div className="flex justify-between text-xs text-[#94a3b8] mb-1.5">
                     <span>
                       Progress: {answeredCount} of {questions.length} questions scored
                     </span>
-                    <span>
+                    <span className="text-[#cbd5e1] font-medium">
                       {questions.length > 0
                         ? Math.round((answeredCount / questions.length) * 100)
                         : 0}
                       %
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[#09090b] border border-[#1e293b] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-indigo-600 transition-all duration-300"
+                      className="h-full bg-[#3b82f6] transition-all duration-300"
                       style={{
                         width: `${
                           questions.length > 0 ? (answeredCount / questions.length) * 100 : 0
@@ -283,7 +283,7 @@ export default function InterviewPage() {
                     type="button"
                     onClick={handleFinishInterview}
                     disabled={finishing || submittingId !== null || answeredCount === 0}
-                    className="shrink-0 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-medium"
+                    className="shrink-0 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#1e293b] border border-[#3b82f6]/40 disabled:opacity-40 text-[#f8fafc] text-xs font-semibold transition-colors"
                   >
                     {finishing
                       ? "Generating Summary..."
@@ -293,7 +293,7 @@ export default function InterviewPage() {
               </div>
 
               {finishError && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                <p className="text-sm text-red-200 bg-red-950/60 border border-red-500/40 rounded-lg p-3">
                   {finishError}
                 </p>
               )}
@@ -301,63 +301,63 @@ export default function InterviewPage() {
 
             {/* Completed Summary Report Card */}
             {interview.summary && (
-              <section className="bg-white rounded-xl border-2 border-indigo-200 p-6 shadow-sm space-y-5">
+              <section className="bg-[#0f172a] rounded-xl border border-[#3b82f6]/50 p-6 shadow-xl shadow-blue-950/30 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-[#f8fafc]">
                     Interview Performance Summary
                   </h2>
-                  <span className="text-lg font-bold text-indigo-700">
+                  <span className="text-lg font-bold text-[#60a5fa]">
                     {Number(interview.summary.overall_score).toFixed(1)} / 10
                   </span>
                 </div>
 
-                <p className="text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 rounded-lg p-3">
+                <p className="text-sm text-[#cbd5e1] bg-[#3b82f6]/10 border border-[#3b82f6]/30 rounded-lg p-3.5">
                   {interview.summary.overall_verdict}
                 </p>
 
                 {/* Dimension averages */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-lg border border-slate-200 p-3 bg-slate-50">
-                    <p className="text-xs text-slate-500">Relevance & Accuracy</p>
-                    <p className="text-xl font-bold text-slate-900 mt-1">
+                  <div className="rounded-lg border border-[#1e293b] p-3.5 bg-[#111827]">
+                    <p className="text-xs text-[#94a3b8]">Relevance & Accuracy</p>
+                    <p className="text-xl font-bold text-[#f8fafc] mt-1">
                       {Number(interview.summary.dimensions.relevance_avg).toFixed(1)}
-                      <span className="text-xs font-normal text-slate-500"> / 10</span>
+                      <span className="text-xs font-normal text-[#94a3b8]"> / 10</span>
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 p-3 bg-slate-50">
-                    <p className="text-xs text-slate-500">Depth & Trade-offs</p>
-                    <p className="text-xl font-bold text-slate-900 mt-1">
+                  <div className="rounded-lg border border-[#1e293b] p-3.5 bg-[#111827]">
+                    <p className="text-xs text-[#94a3b8]">Depth & Trade-offs</p>
+                    <p className="text-xl font-bold text-[#f8fafc] mt-1">
                       {Number(interview.summary.dimensions.depth_avg).toFixed(1)}
-                      <span className="text-xs font-normal text-slate-500"> / 10</span>
+                      <span className="text-xs font-normal text-[#94a3b8]"> / 10</span>
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 p-3 bg-slate-50">
-                    <p className="text-xs text-slate-500">Clarity & Structure</p>
-                    <p className="text-xl font-bold text-slate-900 mt-1">
+                  <div className="rounded-lg border border-[#1e293b] p-3.5 bg-[#111827]">
+                    <p className="text-xs text-[#94a3b8]">Clarity & Structure</p>
+                    <p className="text-xl font-bold text-[#f8fafc] mt-1">
                       {Number(interview.summary.dimensions.clarity_avg).toFixed(1)}
-                      <span className="text-xs font-normal text-slate-500"> / 10</span>
+                      <span className="text-xs font-normal text-[#94a3b8]"> / 10</span>
                     </p>
                   </div>
                 </div>
 
                 {/* Strengths & Study Topics */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="rounded-lg border border-green-200 bg-green-50/50 p-4">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-green-800">
+                  <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
                       Top Strengths
                     </h3>
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-700 list-disc pl-4">
+                    <ul className="mt-2 space-y-1.5 text-sm text-[#cbd5e1] list-disc pl-4">
                       {interview.summary.top_strengths.map((item, idx) => (
                         <li key={idx}>{item}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-950/30 p-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-300">
                       Priority Study Topics
                     </h3>
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-700 list-disc pl-4">
+                    <ul className="mt-2 space-y-1.5 text-sm text-[#cbd5e1] list-disc pl-4">
                       {interview.summary.priority_study_topics.map((item, idx) => (
                         <li key={idx}>{item}</li>
                       ))}
@@ -379,52 +379,52 @@ export default function InterviewPage() {
                 return (
                   <div
                     key={q.id}
-                    className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4"
+                    className="bg-[#0f172a] rounded-xl border border-[#1e293b] p-6 shadow-lg shadow-black/30 space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#60a5fa]">
                         Question {q.question_number} of {questions.length}
                       </p>
                       {isAnswered && q.average_score !== null && (
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-green-50 text-green-700 border border-green-200">
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                           Score: {Number(q.average_score).toFixed(1)} / 10
                         </span>
                       )}
                     </div>
 
-                    <p className="text-base font-medium text-slate-900">
+                    <p className="text-base font-medium text-[#f8fafc] leading-relaxed">
                       {q.question_text}
                     </p>
 
                     {/* Case A: Question already answered -> Read-only Answer + AI Feedback */}
                     {isAnswered ? (
-                      <div className="space-y-4 pt-2 border-t border-slate-100">
+                      <div className="space-y-4 pt-3 border-t border-[#1e293b]">
                         <div>
-                          <p className="text-xs font-semibold text-slate-500 uppercase">
+                          <p className="text-xs font-semibold text-[#94a3b8] uppercase">
                             Your Answer
                           </p>
-                          <p className="mt-1 text-sm text-slate-800 whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-lg p-3">
+                          <p className="mt-1.5 text-sm text-[#cbd5e1] whitespace-pre-wrap bg-[#09090b] border border-[#1e293b] rounded-lg p-3.5">
                             {q.user_answer}
                           </p>
                         </div>
 
                         {/* 3 Rubric Scores */}
                         <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                          <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-center">
-                            <p className="text-[11px] text-slate-500">Relevance</p>
-                            <p className="text-base font-bold text-slate-900">
+                          <div className="rounded-lg bg-[#111827] border border-[#1e293b] p-3 text-center">
+                            <p className="text-[11px] text-[#94a3b8]">Relevance</p>
+                            <p className="text-base font-bold text-[#60a5fa] mt-0.5">
                               {q.relevance_score}/10
                             </p>
                           </div>
-                          <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-center">
-                            <p className="text-[11px] text-slate-500">Depth</p>
-                            <p className="text-base font-bold text-slate-900">
+                          <div className="rounded-lg bg-[#111827] border border-[#1e293b] p-3 text-center">
+                            <p className="text-[11px] text-[#94a3b8]">Depth</p>
+                            <p className="text-base font-bold text-[#60a5fa] mt-0.5">
                               {q.depth_score}/10
                             </p>
                           </div>
-                          <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-center">
-                            <p className="text-[11px] text-slate-500">Clarity</p>
-                            <p className="text-base font-bold text-slate-900">
+                          <div className="rounded-lg bg-[#111827] border border-[#1e293b] p-3 text-center">
+                            <p className="text-[11px] text-[#94a3b8]">Clarity</p>
+                            <p className="text-base font-bold text-[#60a5fa] mt-0.5">
                               {q.clarity_score}/10
                             </p>
                           </div>
@@ -433,32 +433,32 @@ export default function InterviewPage() {
                         {/* Structured AI Feedback */}
                         {q.feedback_detail ? (
                           <div className="space-y-3">
-                            <div className="rounded-lg bg-indigo-50/50 border border-indigo-100 p-3">
-                              <p className="text-xs font-semibold text-indigo-800 uppercase">
+                            <div className="rounded-lg bg-[#3b82f6]/10 border border-[#3b82f6]/30 p-3.5">
+                              <p className="text-xs font-semibold text-[#60a5fa] uppercase">
                                 AI Verdict
                               </p>
-                              <p className="text-sm text-slate-800 mt-1">
+                              <p className="text-sm text-[#f8fafc] mt-1">
                                 {q.feedback_detail.verdict}
                               </p>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                              <div className="rounded-lg border border-green-200 bg-green-50/40 p-3">
-                                <p className="text-xs font-semibold text-green-800 uppercase">
+                              <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3.5">
+                                <p className="text-xs font-semibold text-emerald-300 uppercase">
                                   Strengths
                                 </p>
-                                <ul className="mt-1.5 space-y-1 text-sm text-slate-700 list-disc pl-4">
+                                <ul className="mt-1.5 space-y-1 text-sm text-[#cbd5e1] list-disc pl-4">
                                   {q.feedback_detail.strengths.map((s, idx) => (
                                     <li key={idx}>{s}</li>
                                   ))}
                                 </ul>
                               </div>
 
-                              <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
-                                <p className="text-xs font-semibold text-amber-800 uppercase">
+                              <div className="rounded-lg border border-amber-500/30 bg-amber-950/30 p-3.5">
+                                <p className="text-xs font-semibold text-amber-300 uppercase">
                                   Missing Points & Edge Cases
                                 </p>
-                                <ul className="mt-1.5 space-y-1 text-sm text-slate-700 list-disc pl-4">
+                                <ul className="mt-1.5 space-y-1 text-sm text-[#cbd5e1] list-disc pl-4">
                                   {q.feedback_detail.missing_points.map((m, idx) => (
                                     <li key={idx}>{m}</li>
                                   ))}
@@ -466,19 +466,19 @@ export default function InterviewPage() {
                               </div>
                             </div>
 
-                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <div className="rounded-lg border border-[#1e293b] bg-[#111827] p-3.5">
                               <button
                                 type="button"
                                 onClick={() => toggleSampleAnswer(q.id)}
-                                className="w-full flex items-center justify-between text-xs font-semibold text-slate-700 uppercase"
+                                className="w-full flex items-center justify-between text-xs font-semibold text-[#cbd5e1] uppercase"
                               >
                                 <span>Improved Sample Answer</span>
-                                <span className="text-indigo-600 normal-case">
+                                <span className="text-[#60a5fa] hover:text-[#3b82f6] normal-case">
                                   {showSample ? "Hide" : "Show"}
                                 </span>
                               </button>
                               {showSample && (
-                                <p className="mt-2 text-sm text-slate-700 whitespace-pre-wrap">
+                                <p className="mt-2 text-sm text-[#cbd5e1] whitespace-pre-wrap leading-relaxed">
                                   {q.feedback_detail.sample_answer}
                                 </p>
                               )}
@@ -486,7 +486,7 @@ export default function InterviewPage() {
                           </div>
                         ) : (
                           q.feedback && (
-                            <p className="text-sm text-slate-700 bg-slate-50 rounded-lg p-3">
+                            <p className="text-sm text-[#cbd5e1] bg-[#111827] border border-[#1e293b] rounded-lg p-3">
                               {q.feedback}
                             </p>
                           )
@@ -494,12 +494,12 @@ export default function InterviewPage() {
                       </div>
                     ) : isCompleted ? (
                       /* Case B: Interview was finished early without answering this question */
-                      <p className="text-xs text-slate-500 italic pt-2 border-t border-slate-100">
+                      <p className="text-xs text-[#94a3b8] italic pt-2 border-t border-[#1e293b]">
                         Not answered before finishing this interview.
                       </p>
                     ) : (
                       /* Case C: Unanswered & In Progress -> Answer Editor */
-                      <div className="space-y-3 pt-2 border-t border-slate-100">
+                      <div className="space-y-3 pt-3 border-t border-[#1e293b]">
                         <textarea
                           rows={5}
                           value={draftText}
@@ -512,22 +512,22 @@ export default function InterviewPage() {
                           }}
                           disabled={isScoring}
                           placeholder="Type your answer here... Mention specific projects, trade-offs, and results where relevant."
-                          className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100"
+                          className="w-full px-3.5 py-2.5 bg-[#09090b] text-[#f8fafc] placeholder-[#64748b] border border-[#1e293b] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/40 disabled:opacity-50"
                         />
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94a3b8]">
                           <div className="flex items-center gap-3">
                             <span>{countWords(draftText)} words</span>
                             <span>{draftText.length} / 8000 chars</span>
                             {draftText.length > 0 && (
-                              <span className="text-green-700">Draft autosaved</span>
+                              <span className="text-emerald-400">Draft autosaved</span>
                             )}
                           </div>
                           <span>Shortcut: Ctrl + Enter to submit</span>
                         </div>
 
                         {qError && (
-                          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                          <p className="text-sm text-red-200 bg-red-950/60 border border-red-500/40 rounded-lg p-3">
                             {qError}
                           </p>
                         )}
@@ -537,7 +537,7 @@ export default function InterviewPage() {
                             type="button"
                             onClick={() => handleSubmitAnswer(q.id)}
                             disabled={submittingId !== null || draftText.trim().length < 5}
-                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg"
+                            className="px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-40 text-white text-sm font-semibold rounded-lg shadow-md shadow-blue-500/20 transition-colors"
                           >
                             {isScoring
                               ? "Scoring with Gemini..."

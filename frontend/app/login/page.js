@@ -63,18 +63,27 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-slate-200 p-8">
-        <h1 className="text-2xl font-bold text-slate-900 text-center">
-          AI Mock Interview Coach
+    <main className="min-h-screen bg-[#05070d] flex items-center justify-center px-4">
+      <div className="w-full max-w-md bg-[#0f172a] rounded-2xl shadow-2xl shadow-black/50 border border-[#1e293b] p-8">
+        <div className="flex justify-center mb-3">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#3b82f6]/15 text-[#60a5fa] border border-[#3b82f6]/30">
+            <span className="w-2 h-2 rounded-full bg-[#3b82f6]" />
+            AI Interview Coach
+          </span>
+        </div>
+
+        <h1 className="text-2xl font-bold text-[#f8fafc] text-center">
+          {isSignUp ? "Create your account" : "Welcome back"}
         </h1>
-        <p className="text-sm text-slate-500 text-center mt-1">
-          {isSignUp ? "Create your account to get started" : "Sign in to practice your interview"}
+        <p className="text-sm text-[#94a3b8] text-center mt-1">
+          {isSignUp
+            ? "Sign up to start practicing resume-tailored interviews"
+            : "Sign in to continue your mock interview prep"}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-[#cbd5e1] mb-1.5">
               Email
             </label>
             <input
@@ -83,12 +92,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 bg-[#09090b] text-[#f8fafc] placeholder-[#64748b] border border-[#1e293b] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/40"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-[#cbd5e1] mb-1.5">
               Password
             </label>
             <input
@@ -98,18 +107,18 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 bg-[#09090b] text-[#f8fafc] placeholder-[#64748b] border border-[#1e293b] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/40"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+            <p className="text-sm text-red-200 bg-red-950/60 border border-red-500/40 rounded-lg p-3">
               {error}
             </p>
           )}
 
           {message && (
-            <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
+            <p className="text-sm text-emerald-200 bg-emerald-950/60 border border-emerald-500/40 rounded-lg p-3">
               {message}
             </p>
           )}
@@ -117,7 +126,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg"
+            className="w-full py-2.5 px-4 bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-50 text-white text-sm font-semibold rounded-lg shadow-lg shadow-blue-500/20 transition-colors"
           >
             {loading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
           </button>
@@ -131,7 +140,7 @@ export default function LoginPage() {
               setError("");
               setMessage("");
             }}
-            className="text-sm text-indigo-600 hover:underline"
+            className="text-sm text-[#60a5fa] hover:text-[#3b82f6] hover:underline"
           >
             {isSignUp
               ? "Already have an account? Sign in"

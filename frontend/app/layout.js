@@ -10,8 +10,10 @@ export const metadata = {
  */
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+    <html lang="en" className="dark">
+      <body className="min-h-screen bg-[#05070d] text-[#f8fafc] antialiased selection:bg-[#3b82f6]/30 selection:text-[#f8fafc]">
+        {children}
+      </body>
     </html>
   );
 }
